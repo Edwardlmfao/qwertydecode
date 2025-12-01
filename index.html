@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QWERTY SHIFT TEST</title>
+<style>
+body {
+  background: #000;
+  color: #fff;
+  font-family: monospace;
+  padding: 20px;
+  text-align: center;
+}
+
+h2 {
+  font-weight: normal;
+  margin-bottom: 10px;
+}
+
+textarea {
+  width: 80%;
+  height: 180px;
+  font-size: 16px;
+  background: #fff;
+  color: #000;
+  border: none;
+  padding: 10px;
+  box-sizing: border-box;
+  display: block;
+  margin: 0 auto;
+}
+
+.button-group {
+  margin-bottom: 15px;
+}
+
+button {
+  background: #000;
+  color: #fff;
+  border: 1px solid #fff;
+  padding: 6px 16px;
+  cursor: pointer;
+  margin: 0 5px;
+}
+
+button:hover {
+  background: #fff;
+  color: #000;
+}
+
+.active {
+  background: #fff;
+  color: #000;
+}
+</style>
+</head>
+<body>
+
+<h2>QWERTY SHIFT TOOL</h2>
+
+<div class="button-group">
+  <button id="enc" class="active">encrypt</button>
+  <button id="dec">decrypt</button>
+</div>
+
+<textarea id="box" placeholder="..."></textarea>
+
+<script>
+// za script pls dont add smth necessary
+const enc = {
+'q':'w','w':'e','e':'r','r':'t','t':'y','y':'u','u':'i','i':'o','o':'p','p':'[','[':'a',
+'a':'s','s':'d','d':'f','f':'g','g':'h','h':'j','j':'k','k':'l','l':';',';':'z',
+'z':'x','x':'c','c':'v','v':'b','b':'n','n':'m','m':',',',':'q'
+};
+
+
+const dec = {};
+for (let k in enc) dec[enc[k]] = k;
+
+for (let k in enc) enc[k.toUpperCase()] = enc[k].toUpperCase();
+for (let k in dec) dec[k.toUpperCase()] = dec[k].toUpperCase();
+
+let mode = "enc";
+const box = document.getElementById("box");
+const encBtn = document.getElementById("enc");
+const decBtn = document.getElementById("dec");
+
+let last = "";
+
+function remapDiff(newVal, oldVal) {
+  let out = oldVal.split("");
+  let i = 0, j = 0;
+
+  while (i < newVal.length && newVal[i] === oldVal[i]) i++;
+
+  let ni = newVal.length - 1;
+  let oi = oldVal.length - 1;
+
+  while (ni >= i && newVal[ni] === oldVal[oi]) {
+    ni--; oi--;
+  }
+
+  let inserted = newVal.slice(i, ni + 1);
+  const map = (mode === "enc") ? enc : dec;
+
+  let mapped = "";
+  for (let c of inserted) mapped += map[c] || c;
+
+  out.splice(i, oldVal.length - oi - i, ...mapped.split(""));
+  return out.join("");
+}
+
+box.addEventListener("input", (e) => {
+  const newVal = box.value;
+
+
+  if (newVal.length < last.length) {
+    last = newVal;
+    return;
+  }
+
+  const fixed = remapDiff(newVal, last);
+  box.value = fixed;
+  last = fixed;
+});
+
+
+encBtn.onclick = () => {
+  mode = "enc";
+  encBtn.classList.add("active");
+  decBtn.classList.remove("active");
+};
+
+decBtn.onclick = () => {
+  mode = "dec";
+  decBtn.classList.add("active");
+  encBtn.classList.remove("active");
+};
+</script>
+
+</body>
+</html>
